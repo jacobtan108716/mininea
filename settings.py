@@ -6,11 +6,8 @@
 #this has several benefits: we don't make numbers up on the fly and have everything preplanned
 #everything else also uses import settings so everything is dependent on this file
 
-grid_columns = 10
-grid_rows = 10
-tile_size = 60
-board_left_edge_x = 300 #x coordinate of the left edge of the board
-board_top_edge_y = 50 #y coordinate of the top edge of the board
+#window
+
 fps = 60 #fps = 60
 window_w = 1200
 window_h = 700
@@ -19,18 +16,51 @@ window_h = 700
 #menu
 
 menu_text_colour = (255,255,255)
+menu_background_colour = (0,0,0)
+
+#menu-text
+text_title_size = 96 # "MAZECRAWLER"
+text_title_centre_y = 100
+
+text_game_start_size = 36 # "press ENTER to start"
+text_game_start_y = 180
+
+text_name_prompt_size = 48 # "Enter your name: "
+text_name_prompt_y = 250
+
+text_name_input_size = 48 # "(name being typed)"
+text_name_input_y = 330
+
+text_name_hint_size = 28 # "press ENTER when done entering your name"
+text_name_hint_y = 510
+
+text_name_limit_size = 28 # "character limit reached."
+text_name_limit_y = 420
+
+max_name_length = 20
+
 
 #maze
+
+maze_left_edge_x = 300 #x coordinate of the left edge of the board
+maze_top_edge_y = 50 #y coordinate of the top edge of the board
+
 wall_thickness = 4
 wall_num_of_walls_to_remove = 10
 wall_chance_to_remove = 0.02
 wall_colour = (255,255,255)
 
-floor_colour = (200,200,200) 
+maze_floor_colour = (200,200,200) 
 
-maze_border_thickness = 6
-maze_border_colour = (255,255,255)
+maze_grid_columns = 10
+maze_grid_rows = 10
+maze_tile_size = 60
 
+maze_border_red_thickness = 4
+maze_border_colour = (150,0,0)
+maze_outside_white_line_thickness = 6
+
+maze_out_of_bounds_zone_colour = (0,0,0)
 
 
 #player
