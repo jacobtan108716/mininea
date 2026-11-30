@@ -26,6 +26,7 @@ class Game:
         self.font_default = pygame.font.SysFont(None, 96) #this size is not permanent. it is just a starting value. draw_text sets the size to whatever it is called with
         self.testwall = mazegenerator.Wall("L", 3, 7)
 
+
     def draw_text(self, text_y, text_size, text_input, text_colour, text_font):
         text_font.point_size = text_size #adjusts the text to the size i want it
         text_render = text_font.render(text_input, True, text_colour) #render the input stuff into actual text
@@ -39,10 +40,10 @@ class Game:
 
     #this is a method for drawing all the stuff in the game screen. e.g the maze border, side strips etc
     def draw_playing_screen(self):
-        self.draw_rectangle(0,0, settings.maze_left_edge_x, settings.window_h, (0,0,0)) #left edge
-        self.draw_rectangle(900,0, settings.maze_left_edge_x, settings.window_h, (0,0,0)) #right edge
-        self.draw_rectangle(300, 0, 600, settings.maze_top_edge_y, (0,0,0))
-        self.draw_rectangle(300, 650, 600, settings.maze_top_edge_y, (0,0,0))
+        self.draw_rectangle(0,0, settings.maze_left_edge_x, settings.window_h, settings.maze_out_of_bounds_zone_colour) #left edge
+        self.draw_rectangle(900,0, settings.maze_left_edge_x, settings.window_h, settings.maze_out_of_bounds_zone_colour) #right edge
+        self.draw_rectangle(300, 0, 600, settings.maze_top_edge_y, settings.maze_out_of_bounds_zone_colour)
+        self.draw_rectangle(300, 650, 600, settings.maze_top_edge_y, settings.maze_out_of_bounds_zone_colour)
 
 
 
@@ -54,10 +55,18 @@ class Game:
         elif event.key == pygame.K_RETURN or event.key == pygame.K_KP_ENTER:
             if self.player_name != "":
                 self.current_screen = "play_game"
+                self.new_game()
 
         else:
             if len(self.player_name) < 20:
                 self.player_name = self.player_name + event.unicode
+
+    #this function is called when a new game is created. it is only called once per game, at the end of the if statement for title screen when a name is present
+    #it calls the maze generator to create the maze.
+    def new_game(self):
+        self.game_maze = mazegenerator.Maze()
+        self.game_maze_border = mazegenerator.Border() #the border is not part of the maze because it cant be destroyed like the walls can
+
 
 
     def run(self):
@@ -78,16 +87,14 @@ class Game:
 
     
 
-            if self.current_screen == "play_game":
+            if self.current_screen == "play_game": #this runs constantly when a game is being played. it draws the maze.
                 self.__game_window.fill((settings.maze_floor_colour))
 
-                #test code
-                # self.draw_text(250,100,"test game screen", (0,255,0), self.font_default)
-                # self.draw_rectangle(600,500,100,300,(0,0,255)) 
+                self.draw_playing_screen() #draws the borders of the maze e.g strips
 
-                self.draw_playing_screen()
-                self.game_maze = mazegenerator.Maze()
-                self.game_maze.draw_maze(self.__game_window)
+                self.game_maze_border.draw_border(self.__game_window) #draws the border. the border is drawn before the maze to prevent the player clipping out
+                self.game_maze.draw_maze(self.__game_window) #draws the maze
+
 
 
 
@@ -116,6 +123,7 @@ class Game:
                         self.current_screen = "name_entry"
                     else:
                         self.current_screen = "play_game"
+                        self.new_game() #only called once when a new game is created.
 
 
 

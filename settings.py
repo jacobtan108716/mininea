@@ -57,7 +57,7 @@ maze_grid_rows = 10
 maze_tile_size = 60
 
 maze_border_red_thickness = 4
-maze_border_colour = (150,0,0)
+maze_border_colour = (250,0,0)
 maze_outside_white_line_thickness = 6
 
 maze_out_of_bounds_zone_colour = (0,0,0)
