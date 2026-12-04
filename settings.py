@@ -48,7 +48,7 @@ maze_left_edge_x = 300 #x coordinate of the left edge of the board
 maze_top_edge_y = 50 #y coordinate of the top edge of the board
 
 wall_thickness = 4
-wall_num_of_walls_to_remove = 80
+wall_num_of_walls_to_remove = 10
 wall_chance_to_remove = 2 #THIS IS A PERCENTAGE
 wall_colour = (255,255,255)
 
@@ -67,4 +67,8 @@ maze_out_of_bounds_zone_colour = (0,0,0)
 
 #player
 player_colour = (0,0,255) #player is completely blue (for now)
-player_size_area = 20
+player_side_size = 20
+player_speed = 3
+
+player_start_pos_x = 320
+player_start_pos_y = 70

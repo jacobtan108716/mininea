@@ -36,14 +36,14 @@ class Wall:
         wall_y = (nrow* 60)+50
 
         if norient == "H": # X Y 60 4 means wall is LANDSCAPE
-            self.__wall_rect = pygame.FRect(wall_x, wall_y, settings.maze_tile_size, settings.wall_thickness)
+            self.wall_rect = pygame.FRect(wall_x, wall_y, settings.maze_tile_size, settings.wall_thickness)
 
         if norient == "V": # X Y 4 60
-            self.__wall_rect = pygame.FRect(wall_x, wall_y, settings.wall_thickness, settings.maze_tile_size)
+            self.wall_rect = pygame.FRect(wall_x, wall_y, settings.wall_thickness, settings.maze_tile_size)
 
 
     def draw_wall(self, input_game_window):
-        pygame.draw.rect(input_game_window, settings.wall_colour ,self.__wall_rect)
+        pygame.draw.rect(input_game_window, settings.wall_colour ,self.wall_rect)
 
 
 
@@ -80,7 +80,20 @@ class Maze:
                     if wall is not None: #dont draw walls that dont exist
                         wall.draw_wall(input_game_window)
 
-   
+
+
+    def remove_wall_batch(self):
+        num_removed = 0
+        while num_removed < settings.wall_num_of_walls_to_remove:
+            for grid in self.all_walls:
+                for column_i in range (0,10):
+                    for row_i in range (0,10):
+                        if grid[row_i][column_i] != None:
+                            if random.randint(1,100) <= settings.wall_chance_to_remove:
+                                grid[row_i][column_i] = None
+                                num_removed += 1
+                                if num_removed == settings.wall_num_of_walls_to_remove:
+                                    return
 
     def remove_wall_2coords(self, current_coord, orient):
         #y is row, x is column
