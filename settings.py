@@ -42,12 +42,14 @@ max_name_length = 20
 
 #maze
 
+maze_pathfind_start_location = (0,0)
+
 maze_left_edge_x = 300 #x coordinate of the left edge of the board
 maze_top_edge_y = 50 #y coordinate of the top edge of the board
 
 wall_thickness = 4
-wall_num_of_walls_to_remove = 10
-wall_chance_to_remove = 0.02
+wall_num_of_walls_to_remove = 80
+wall_chance_to_remove = 2 #THIS IS A PERCENTAGE
 wall_colour = (255,255,255)
 
 maze_floor_colour = (200,200,200) 
