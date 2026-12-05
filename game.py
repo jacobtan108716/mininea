@@ -5,6 +5,9 @@ import pygame
 import settings
 import mazegenerator
 import player
+import math
+import flashlight
+import collisiondetect #collisiondetect.py contains the raycaster
 
 pygame.init()
 
@@ -71,6 +74,7 @@ class Game:
 
         self.game_maze.remove_wall_batch()
 
+
         self.game_player = player.Player((settings.player_start_pos_x, settings.player_start_pos_y))
 
 
@@ -104,7 +108,6 @@ class Game:
                 self.game_player.move_player(self.game_maze)
                 self.game_player.draw_player(self.__game_window)
 
-      
 
 
 

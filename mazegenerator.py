@@ -54,6 +54,8 @@ class Maze:
         self.all_walls = (self.vertical_walls, self.horizontal_walls)
         #instantly build a 10x10 grid
 
+        self.standing_walls = []
+
         self.list_path_stack = None 
         self.list_tiles_visited = None
         #these are required global variables for the maze generator later.
@@ -74,11 +76,9 @@ class Maze:
         return walls
 
     def draw_maze(self, input_game_window): #this draw function loops through the list. this means it will NOT draw walls that have been removed from the list
-        for list_wall in self.all_walls:
-            for row in list_wall:
-                for wall in row:
-                    if wall is not None: #dont draw walls that dont exist
-                        wall.draw_wall(input_game_window)
+        for wall in self.standing_walls:
+            wall.draw_wall(input_game_window)
+            
 
 
 
@@ -93,6 +93,7 @@ class Maze:
                                 grid[row_i][column_i] = None
                                 num_removed += 1
                                 if num_removed == settings.wall_num_of_walls_to_remove:
+                                    self.standing_walls = [wall for grid in self.all_walls for row in grid for wall in row if wall is not None]
                                     return
 
     def remove_wall_2coords(self, current_coord, orient):
@@ -205,7 +206,7 @@ class Maze:
                 self.list_tiles_visited.append(next_location)#i dont need to check to see if this has been visited because it is guaranteed not to be because it made it past the pathfinder visit check    
 
 
-
+        self.standing_walls = [wall for grid in self.all_walls for row in grid for wall in row if wall is not None]
         print ("Finished successfully")
 
 

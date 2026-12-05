@@ -72,3 +72,10 @@ player_speed = 3
 
 player_start_pos_x = 320
 player_start_pos_y = 70
+
+#flashlight
+flashl_non_area_colour = (0,0,0)
+flashl_cutout_area_colour = (255,0,255)
+flashl_range = 240 #pixels
+flashl_angle = 60
+flashl_ray_num = 61
