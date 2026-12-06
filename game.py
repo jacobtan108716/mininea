@@ -49,7 +49,7 @@ class Game:
         self.draw_rectangle(300, 0, 600, settings.maze_top_edge_y, settings.maze_out_of_bounds_zone_colour)
         self.draw_rectangle(300, 650, 600, settings.maze_top_edge_y, settings.maze_out_of_bounds_zone_colour)
 
-#SIOFHJOKFUROKEUR0IE REMMEBER TO FIX THOIS RIGHT NOW 200 RECTS ARE CREATED EVERY SECOND
+#SIOFHJOKFUROKEUR0IE REMMEBER TO FIX THOIS RIGHT NOW 200 RECTS ARE CREATED EVERY SECOND -- message from Said: did you have a stroke here (?)!
 
 
     def record_key_pressed(self, event):
@@ -68,6 +68,8 @@ class Game:
     #this function is called when a new game is created. it is only called once per game, at the end of the if statement for title screen when a name is present
     #it calls the maze generator to create the maze.
     def new_game(self):
+        self.flashlight = flashlight.Flashlight()
+
         self.game_maze = mazegenerator.Maze()
         self.game_maze_border = mazegenerator.Border() #the border is not part of the maze because it cant be destroyed like the walls can
 
@@ -90,6 +92,8 @@ class Game:
 
             #general key check
             for event in pygame.event.get():
+                if self.current_screen == "play_game" and event.type == pygame.MOUSEMOTION:
+                    self.flashlight.mouse_moved()
                 if event.type == pygame.QUIT:
                     running = False
 
@@ -100,15 +104,30 @@ class Game:
     
 
             if self.current_screen == "play_game": #this runs constantly when a game is being played. it draws the maze.
+
+                self.game_player.move_player(self.game_maze)
+
+                mouse_x, mouse_y = pygame.mouse.get_pos()
+                centre_x, centre_y = self.game_player.find_player_center()
+                self.flashlight.aim_mouse(centre_x, centre_y, mouse_x, mouse_y)
+                
                 self.__game_window.fill((settings.maze_floor_colour))
 
                 self.draw_playing_screen() #draws the borders of the maze e.g strips
 
                 self.game_maze_border.draw_border(self.__game_window) #draws the border. the border is drawn before the maze to prevent the player clipping out
+
                 self.game_maze.draw_maze(self.__game_window) #draws the maze
 
+                wall_list = self.game_maze.standing_walls
 
-                self.game_player.move_player(self.game_maze)
+                rectangle_list = []
+
+                for wall in wall_list:
+                    rectangle_list.append(wall.wall_rect)
+
+                self.flashlight.draw_darkness(self.__game_window, centre_x, centre_y, rectangle_list)
+
                 self.game_player.draw_player(self.__game_window)
 
                 self.game_enemy.draw_body(self.__game_window)
@@ -117,7 +136,7 @@ class Game:
                 self.game_enemy.move_enemy_roam(self.game_maze.all_walls)
 
 
-            if self.current_screen == "name_entry":
+            if self.current_screen == "name_entry": 
                 #when this happens it draws the prompts to enter your name. more importantly, the name entry section of the general key check happens.
                 self.__game_window.fill((100,100,100))
                 self.draw_text(250, 50, "Hi! My name is, what? My name is, who?", (255,255,255), self.font_default )
