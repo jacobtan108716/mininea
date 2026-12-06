@@ -1,6 +1,6 @@
 import pygame
 import settings
-
+import collisiondetect
 
 class Player:
     def __init__(self, start_coord):    #important: X AND Y ARE THE TOP LEFT CORNER OF THE PLAYER'S SQUARE
@@ -21,14 +21,51 @@ class Player:
 
         keys_held = pygame.key.get_pressed() #this gets the state of all keys. then specific keys are checked to see if they were pressed
 
+        dx = 0
+        dy = 0
+
         if keys_held[pygame.K_a]:
-            self.player_x -= self.speed
+            dx -= self.speed
 
         if keys_held[pygame.K_d]:
-            self.player_x += self.speed
+            dx += self.speed
 
         if keys_held[pygame.K_w]:
-            self.player_y -= self.speed
+            dy -= self.speed
 
         if keys_held[pygame.K_s]:
-            self.player_y += self.speed
+            dy += self.speed
+
+        wall_list = input_maze.standing_walls
+        rectangle_list = []
+
+        for wall in wall_list:
+            rectangle_list.append(wall.wall_rect)
+
+        # manually appending the 4 red walls because we are lazy and didn't take them into account 😂
+
+        rectangle_list.append((296, 46, 4, 608))
+        rectangle_list.append((900, 46, 4, 608))
+        rectangle_list.append((296, 46, 608, 4))
+        rectangle_list.append((296, 650, 608, 4))
+
+        # genuinely the exact thing mr barrow warned us about 💀
+        # Jokes aside: These four rectangles are just adding the four border walls that serve as bounds for the game into the collision check for the player to not be able to get out of bounds
+
+        self.player_x += dx 
+
+        for wall_x, wall_y, wall_width, wall_height in rectangle_list:
+             if collisiondetect.func_collision(self.player_x, self.player_y, settings.player_side_size, settings.player_side_size, wall_x, wall_y, wall_width, wall_height):
+                 if dx>0:
+                     self.player_x = wall_x - settings.player_side_size
+                 elif dx<0:
+                    self.player_x = wall_x + wall_width 
+
+        self.player_y += dy
+
+        for wall_x, wall_y, wall_width, wall_height in rectangle_list:
+             if collisiondetect.func_collision(self.player_x, self.player_y, settings.player_side_size, settings.player_side_size, wall_x, wall_y, wall_width, wall_height):
+                 if dy>0:
+                     self.player_y = wall_y - settings.player_side_size
+                 elif dy<0:
+                    self.player_y = wall_y + wall_height
