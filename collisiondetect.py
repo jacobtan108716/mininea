@@ -32,6 +32,16 @@ def func_raycast(player_x, player_y, angle, rect_x, rect_y, rect_width, rect_hei
         if distance>= 0 and left <= hit_x <= right:
             return distance
 
-#test
+def func_collision(rect_A_x, rect_A_y, A_width, A_height, rect_B_x, rect_B_y, B_width, B_height):
 
-print(func_raycast(330, 80, 0, 360, 50, 4, 60)) # should print 30 (it does)
+    left_A = rect_A_x
+    right_A =  rect_A_x + A_width
+    up_A = rect_A_y
+    down_A = rect_A_y + A_height
+
+    left_B = rect_B_x
+    right_B = rect_B_x + B_width
+    up_B = rect_B_y
+    down_B = rect_B_y + B_height
+
+    return right_A > left_B and left_A < right_B and up_A < down_B and up_B < down_A
