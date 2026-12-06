@@ -5,6 +5,7 @@ import pygame
 import settings
 import mazegenerator
 import player
+import enemy
 import math
 import flashlight
 import collisiondetect #collisiondetect.py contains the raycaster
@@ -77,6 +78,8 @@ class Game:
 
         self.game_player = player.Player((settings.player_start_pos_x, settings.player_start_pos_y))
 
+        self.game_enemy = enemy.Enemy((settings.enemy_start_pos_x, settings.enemy_start_pos_y))
+
 
 
 
@@ -108,7 +111,10 @@ class Game:
                 self.game_player.move_player(self.game_maze)
                 self.game_player.draw_player(self.__game_window)
 
+                self.game_enemy.draw_body(self.__game_window)
+                self.game_enemy.draw_eyes(self.__game_window)
 
+                self.game_enemy.move_enemy_roam(self.game_maze.all_walls)
 
 
             if self.current_screen == "name_entry":

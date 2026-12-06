@@ -79,3 +79,17 @@ flashl_cutout_area_colour = (255,0,255)
 flashl_range = 240 #pixels
 flashl_angle = 60
 flashl_ray_num = 61
+
+
+#enemy
+enemy_body_colour = (100,100,100)
+enemy_eye_colour = (255,0,0)
+enemy_side_size = 20
+enemy_roam_speed = 2
+enemy_chase_speed = 4
+left_eye_x, left_eye_y = 4,4
+right_eye_x, right_eye_y = 12,4
+eye_side_size = 4
+
+enemy_start_pos_x = 860 #board left edge + 9 columns + half of the 10th - half of the enemy's width
+enemy_start_pos_y = 610 #board top edge + 9 columns down + half the 10th - half of the enemy's width
