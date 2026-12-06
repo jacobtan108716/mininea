@@ -208,14 +208,3 @@ class Maze:
 
         self.standing_walls = [wall for grid in self.all_walls for row in grid for wall in row if wall is not None]
         print ("Finished successfully")
-
-
-
-
-
-
-        
-
-
-
-        

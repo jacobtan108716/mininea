@@ -52,7 +52,7 @@ wall_num_of_walls_to_remove = 10
 wall_chance_to_remove = 2 #THIS IS A PERCENTAGE
 wall_colour = (255,255,255)
 
-maze_floor_colour = (200,200,200) 
+maze_floor_colour = (120,120,120) 
 
 maze_grid_columns = 10
 maze_grid_rows = 10
