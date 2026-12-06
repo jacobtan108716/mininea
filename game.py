@@ -4,6 +4,10 @@
 import pygame
 import settings
 import mazegenerator
+import player
+import math
+import flashlight
+import collisiondetect #collisiondetect.py contains the raycaster
 
 pygame.init()
 
@@ -24,7 +28,6 @@ class Game:
         self.player_name = ""
 
         self.font_default = pygame.font.SysFont(None, 96) #this size is not permanent. it is just a starting value. draw_text sets the size to whatever it is called with
-        self.testwall = mazegenerator.Wall("L", 3, 7)
 
 
     def draw_text(self, text_y, text_size, text_input, text_colour, text_font):
@@ -45,7 +48,7 @@ class Game:
         self.draw_rectangle(300, 0, 600, settings.maze_top_edge_y, settings.maze_out_of_bounds_zone_colour)
         self.draw_rectangle(300, 650, 600, settings.maze_top_edge_y, settings.maze_out_of_bounds_zone_colour)
 
-
+#SIOFHJOKFUROKEUR0IE REMMEBER TO FIX THOIS RIGHT NOW 200 RECTS ARE CREATED EVERY SECOND
 
 
     def record_key_pressed(self, event):
@@ -67,6 +70,14 @@ class Game:
         self.game_maze = mazegenerator.Maze()
         self.game_maze_border = mazegenerator.Border() #the border is not part of the maze because it cant be destroyed like the walls can
 
+        self.game_maze.pathfinder_generator(settings.maze_pathfind_start_location)
+
+        self.game_maze.remove_wall_batch()
+
+
+        self.game_player = player.Player((settings.player_start_pos_x, settings.player_start_pos_y))
+
+
 
 
     def run(self):
@@ -83,8 +94,6 @@ class Game:
                 if self.current_screen == "name_entry":
                     if event.type == pygame.KEYDOWN:
                         self.record_key_pressed(event)
-
-
     
 
             if self.current_screen == "play_game": #this runs constantly when a game is being played. it draws the maze.
@@ -95,6 +104,9 @@ class Game:
                 self.game_maze_border.draw_border(self.__game_window) #draws the border. the border is drawn before the maze to prevent the player clipping out
                 self.game_maze.draw_maze(self.__game_window) #draws the maze
 
+
+                self.game_player.move_player(self.game_maze)
+                self.game_player.draw_player(self.__game_window)
 
 
 
