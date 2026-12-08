@@ -69,3 +69,9 @@ class Player:
                      self.player_y = wall_y - settings.player_side_size
                  elif dy<0:
                     self.player_y = wall_y + wall_height
+
+    def find_player_grid_coordinates(self): #i have to call finding the center here because the tile the enemy is in is whatever tile the center is in
+            player_center_coords = self.find_player_center()
+            player_x = player_center_coords[0]
+            player_y = player_center_coords[1]
+            return (int(player_x-300) // 60, int(player_y-50) // 60) #division comes out as floats e.g 9.0 which was crashing when i tried to index it

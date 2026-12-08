@@ -68,7 +68,7 @@ maze_out_of_bounds_zone_colour = (0,0,0)
 #player
 player_colour = (0,0,255) #player is completely blue (for now)
 player_side_size = 20
-player_speed = 3
+player_speed = 4
 
 player_start_pos_x = 320
 player_start_pos_y = 70

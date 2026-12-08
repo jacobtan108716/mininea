@@ -27,6 +27,11 @@ class Game:
         self.player_name = ""
         self.scoretxt_contents = None
 
+        self.darkness_on_or_off = True
+        self.darkness_text = None
+
+        self.title_text = "Mazecrawler"
+        self.name_prompt_text = "press ENTER to start"
 
         self.time_since_start_ticks = 0
         self.font_default = pygame.font.SysFont(None, 96) #this size is not permanent. it is just a starting value. draw_text sets the size to whatever it is called with
@@ -92,11 +97,8 @@ class Game:
                 self.current_screen = "play_game"
                 self.new_game()
 
-        elif event.key == pygame.K_PLUS or event.key == pygame.K_KP_PLUS:
-            return
-
         else:
-            if len(self.player_name) < 20:
+            if len(self.player_name) < 20 and event.unicode.isalnum():
                 self.player_name = self.player_name + event.unicode #actually adds the inputted character to the player name
 
     #this function is called when a new game is created. it is only called once per game, at the end of the if statement for title screen when a name is present
@@ -117,6 +119,8 @@ class Game:
         self.game_player = player.Player((settings.player_start_pos_x, settings.player_start_pos_y))
 
         self.game_enemy = enemy.Enemy((settings.enemy_start_pos_x, settings.enemy_start_pos_y))
+        if self.name_prompt_text != "press ENTER to start":
+            self.game_enemy.body_colour = (30,30,30)
 
 
 
@@ -128,22 +132,54 @@ class Game:
 
             #general key check
             for event in pygame.event.get():
-                if self.current_screen == "play_game" and event.type == pygame.MOUSEMOTION:
-                    self.flashlight.mouse_moved()
                 if event.type == pygame.QUIT:
                     running = False
 
+                elif self.current_screen == "play_game" and event.type == pygame.MOUSEMOTION:
+                    self.flashlight.mouse_moved()
+
                 #checks if we are on the name entry screen. if we are, it checks keys pressed for entering the name.
-                if self.current_screen == "name_entry":
+                elif self.current_screen == "name_entry":
                     if event.type == pygame.KEYDOWN:
                         self.record_key_pressed(event)
-    
+
+                elif self.current_screen == "loss":
+                    if event.type == pygame.KEYDOWN:
+                        if event.key == pygame.K_RETURN:
+                            self.current_screen = "title_screen"
+
+                elif self.current_screen == "title_screen":
+                    if event.type == pygame.KEYDOWN:
+                            if event.key == pygame.K_RETURN:
+                            #this is where the player might move screens
+                                if self.player_name == "":
+                                    self.current_screen = "name_entry"
+                                else:
+                                    self.current_screen = "play_game"
+                                    self.new_game() #only called once when a new game is created.
+
+                            elif event.key == pygame.K_COMMA:
+                                self.darkness_on_or_off = False
+                                self.darkness_text = "Darkness Disabled."
+
+                            elif event.key == pygame.K_SEMICOLON:
+                                self.title_text = "EASTER EGG"
+                                self.name_prompt_text = "The Enemy will no longer have eyes or vision squares! \nGood luck!"
+
+                            elif event.key == pygame.K_BACKQUOTE:
+                                with open("scores.txt", "w") as file_wipe:
+                                    pass
+                                
+                                self.high_score_text = "No high scores (yet.) [HIGH SCORE FILE WIPED]" #update what score is displayed
+                                    
+                
 
             if self.current_screen == "play_game": #this runs constantly when a game is being played. it draws the maze.
 
+                if collisiondetect.func_collision(self.game_enemy.enemy_x, self.game_enemy.enemy_y, self.game_enemy.side_length, self.game_enemy.side_length, self.game_player.player_x, self.game_player.player_y, self.game_player.size_length, self.game_player.size_length) == True:
+                    self.current_screen = "loss"
+
                 self.game_player.move_player(self.game_maze)
-
-
 
                 mouse_x, mouse_y = pygame.mouse.get_pos()
                 centre_x, centre_y = self.game_player.find_player_center()
@@ -164,18 +200,54 @@ class Game:
                 for wall in wall_list:
                     rectangle_list.append(wall.wall_rect)
 
+                enemy_sight_list = self.game_enemy.enemy_sight(self.game_maze.all_walls)
+
+                if self.name_prompt_text == "press ENTER to start": #draw the enemy's sight if the easter egg was not triggered
+                    for tile in enemy_sight_list:
+                        pygame.draw.rect(self.__game_window, (255, 180, 180), self.game_maze.debug_fill_tile(tile))
+                    
+
+                #if the enemy sees the player this is either the first spot (special circumstances) or it can just see them and is already moving in pursuit
+                if self.game_player.find_player_grid_coordinates() in enemy_sight_list:
+
+                #if the enemy has reached the centre of its tile (the direction will be none as the movement function will have reached its destination)
+                    if self.game_enemy.target_location == None and self.game_enemy.current_behaviour == "chase_centre_to_tile":
+                        self.game_enemy.current_behaviour = "chase_player"
+
+
+                    if self.game_enemy.current_behaviour == "roam":
+                        self.game_enemy.current_behaviour = "chase_centre_to_tile"
+                        self.game_enemy.target_location = None
+                        self.game_enemy.current_direction = None
+
+                #the enemy will roam if it does not see the player and is not already roaming
+                elif self.game_enemy.current_behaviour != "roam" and self.game_enemy.target_location == None : #only go back to roaming if it has finished its move. move_enemy() method will make sure the enemy finished the move 
+                    self.game_enemy.current_direction = None #purge the last direction i was going in
+                    self.game_enemy.current_behaviour = "roam"
+
+
                 self.game_enemy.draw_body(self.__game_window)
 
-                self.flashlight.draw_darkness(self.__game_window, centre_x, centre_y, rectangle_list)
+                if self.darkness_on_or_off == True:
+                    self.flashlight.draw_darkness(self.__game_window, centre_x, centre_y, rectangle_list)
 
                 self.game_player.draw_player(self.__game_window)
 
-                self.game_enemy.draw_eyes(self.__game_window)
+                if self.name_prompt_text == "press ENTER to start": #if the easter egg was not triggered, behave as normal
+                    self.game_enemy.draw_eyes(self.__game_window)
 
-                self.game_enemy.move_enemy_roam(self.game_maze.all_walls)
+                if self.game_enemy.current_behaviour == "roam": #if roaming, call the roam function
+                    self.game_enemy.move_enemy_roam(self.game_maze.all_walls)
+                if self.game_enemy.current_behaviour == "chase_centre_to_tile": #if beginning a chase, move to the centre of a tile with this method
+                    self.game_enemy.move_enemy_chase_centre_tile()
+                if self.game_enemy.current_behaviour == "chase_player": #if pursuing the player, move to the player's tile with this method
+                    self.game_enemy.move_enemy_chase_player_tile(self.game_player.find_player_grid_coordinates())
 
                 self.timer_time = pygame.time.get_ticks() - self.time_since_start_ticks
                 self.draw_timer(30, "Time: "+str(self.timer_time//1000), (255,255,255), self.font_default)
+
+
+                #theres so much which can run 60 times a second and so much which needs guards on it in order to run potentially only once per second
 
 #test code. delete this later
                 current_key_pressed = pygame.key.get_pressed()
@@ -191,6 +263,12 @@ class Game:
                 self.__game_window.fill((100,100,100))
                 self.draw_text(500, 50, "test win screen", (255,250,250), self.font_default)
                 self.draw_text(600,30,"you should see your name and score in scores,txt", (255,200,200), self.font_default)
+
+            if self.current_screen == "loss":
+                self.__game_window.fill((0,0,0))
+                self.draw_text(200, 90, "You got caught.", (255,250,250), self.font_default)
+                self.draw_text(400,50,"press ENTER to return to the title screen.", (255,255,255), self.font_default)
+
 
 
 
@@ -208,24 +286,10 @@ class Game:
                 self.__game_window.fill(settings.menu_background_colour) 
 
                 #only these two messages are drawn in the title screen. nothing else happens unless the player moves screens to name entry or game if they already have a name
-                self.draw_text(settings.text_title_centre_y, settings.text_title_size, "MAZECRAWLER", (255,255,255), self.font_default )
-                self.draw_text(settings.text_game_start_y, settings.text_game_start_size, "press ENTER to start", (200,200,200), self.font_default)
+                self.draw_text(settings.text_title_centre_y, settings.text_title_size, self.title_text, (255,255,255), self.font_default )
+                self.draw_text(settings.text_game_start_y, settings.text_game_start_size, self.name_prompt_text, (200,200,200), self.font_default)
                 self.draw_text(500, 40, self.high_score_text, (255,255,255), self.font_default)
-
-                #this is where the player might move screens
-                current_key_pressed = pygame.key.get_pressed()
-                if current_key_pressed[pygame.K_RETURN]:
-                    if self.player_name == "":
-                        self.current_screen = "name_entry"
-                    else:
-                        self.current_screen = "play_game"
-                        self.new_game() #only called once when a new game is created.
-
-                if current_key_pressed[pygame.K_BACKQUOTE]:
-                    with open("scores.txt", "w") as file_wipe:
-                        pass
-                    
-                    self.high_score_text = "No high scores (yet.) [HIGH SCORE FILE WIPED]" #update what score is displayed
+                self.draw_text(600, 30, self.darkness_text, (255,0,0), self.font_default)
 
 
             pygame.display.flip() #draws absolutely EVERYTHING i have done in this frame. always do it last.
