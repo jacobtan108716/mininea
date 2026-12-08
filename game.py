@@ -176,7 +176,7 @@ class Game:
 
             if self.current_screen == "play_game": #this runs constantly when a game is being played. it draws the maze.
 
-                if collisiondetect.func_collision(self.game_enemy.enemy_x, self.game_enemy.enemy_y, self.game_enemy.side_length, self.game_enemy.side_length, self.game_player.player_x, self.game_player.player_y, self.game_player.size_length, self.game_player.size_length) == True:
+                if collisiondetect.func_collision(self.game_enemy.enemy_x, self.game_enemy.enemy_y, self.game_enemy.side_length + 10, self.game_enemy.side_length + 10, self.game_player.player_x, self.game_player.player_y, self.game_player.size_length, self.game_player.size_length) == True:
                     self.current_screen = "loss"
 
                 self.game_player.move_player(self.game_maze)
