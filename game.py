@@ -9,6 +9,7 @@ import enemy
 import math
 import flashlight
 import collisiondetect #collisiondetect.py contains the raycaster
+import coin
 
 pygame.init()
 
@@ -32,6 +33,8 @@ class Game:
 
         self.title_text = "Mazecrawler"
         self.name_prompt_text = "press ENTER to start"
+
+        self.coins_picked = 0
 
         self.time_since_start_ticks = 0
         self.font_default = pygame.font.SysFont(None, 96) #this size is not permanent. it is just a starting value. draw_text sets the size to whatever it is called with
@@ -61,10 +64,10 @@ class Game:
         
 
 
-    def draw_text(self, text_y, text_size, text_input, text_colour, text_font):
+    def draw_text(self, text_y, text_size, text_input, text_colour, text_font, text_x=settings.window_w/2):
         text_font.point_size = text_size #adjusts the text to the size i want it
         text_render = text_font.render(text_input, True, text_colour) #render the input stuff into actual text
-        text_render_rect = text_render.get_frect(center=(settings.window_w/2, text_y)) #create a rect for the text
+        text_render_rect = text_render.get_frect(center=(text_x, text_y)) #create a rect for the text
         self.__game_window.blit(text_render, text_render_rect) #blit the text to a rect
 
     def draw_timer(self, timer_size, timer_input, timer_colour, timer_font):
@@ -101,6 +104,9 @@ class Game:
             if len(self.player_name) < 20 and event.unicode.isalnum():
                 self.player_name = self.player_name + event.unicode #actually adds the inputted character to the player name
 
+    def create_new_coin(self):
+        return coin.Coin()
+
     #this function is called when a new game is created. it is only called once per game, at the end of the if statement for title screen when a name is present
     #it calls the maze generator to create the maze.
     def new_game(self):
@@ -121,6 +127,9 @@ class Game:
         self.game_enemy = enemy.Enemy((settings.enemy_start_pos_x, settings.enemy_start_pos_y))
         if self.name_prompt_text != "press ENTER to start":
             self.game_enemy.body_colour = (30,30,30)
+
+        self.coins_picked = 0
+        self.list_coins = [coin.Coin()]
 
 
 
@@ -144,6 +153,11 @@ class Game:
                         self.record_key_pressed(event)
 
                 elif self.current_screen == "loss":
+                    if event.type == pygame.KEYDOWN:
+                        if event.key == pygame.K_RETURN:
+                            self.current_screen = "title_screen"
+
+                elif self.current_screen == "win":
                     if event.type == pygame.KEYDOWN:
                         if event.key == pygame.K_RETURN:
                             self.current_screen = "title_screen"
@@ -175,9 +189,30 @@ class Game:
                 
 
             if self.current_screen == "play_game": #this runs constantly when a game is being played. it draws the maze.
-
+                coin = self.list_coins[0]
+                
                 if collisiondetect.func_collision(self.game_enemy.enemy_x, self.game_enemy.enemy_y, self.game_enemy.side_length + 10, self.game_enemy.side_length + 10, self.game_player.player_x, self.game_player.player_y, self.game_player.size_length, self.game_player.size_length) == True:
                     self.current_screen = "loss"
+
+                if collisiondetect.func_collision(coin.coin_raw_x, coin.coin_raw_y, coin.coin_side_size + 5, coin.coin_side_size +5, self.game_player.player_x, self.game_player.player_y, self.game_player.size_length, self.game_player.size_length) == True:
+                    self.list_coins = []
+                    self.list_coins.append(self.create_new_coin())
+                    self.coins_picked += 1
+                #only reopen all the files to find the new high score if the player won    
+                if self.coins_picked == settings.coin_num_of_coins_to_win:
+                    self.current_screen = "win"
+
+                    if self.darkness_text == None: #if the player didnt turn off the darkness for debugging purposes, their score is recorded.
+                        with open("scores.txt", "at") as file:
+                            file.write(self.player_name + "+" + str(self.timer_time//1000) + "\n")
+                        with open("scores.txt", "rt") as filehandletest:
+                            self.scoretxt_contents = filehandletest.read().strip()
+                            self.scoretxt_contents = self.scoretxt_contents.split("\n")
+                        self.high_score_text = self.find_display_score()
+
+
+                coin = None
+
 
                 self.game_player.move_player(self.game_maze)
 
@@ -205,7 +240,10 @@ class Game:
                 if self.name_prompt_text == "press ENTER to start": #draw the enemy's sight if the easter egg was not triggered
                     for tile in enemy_sight_list:
                         pygame.draw.rect(self.__game_window, (255, 180, 180), self.game_maze.debug_fill_tile(tile))
-                    
+
+                
+                for coin in self.list_coins:
+                    coin.draw_coin(self.__game_window)
 
                 #if the enemy sees the player this is either the first spot (special circumstances) or it can just see them and is already moving in pursuit
                 if self.game_player.find_player_grid_coordinates() in enemy_sight_list:
@@ -246,23 +284,14 @@ class Game:
                 self.timer_time = pygame.time.get_ticks() - self.time_since_start_ticks
                 self.draw_timer(30, "Time: "+str(self.timer_time//1000), (255,255,255), self.font_default)
 
+                self.draw_text(100, 30, "Coins: " + str(self.coins_picked), (255,255,255), self.font_default, 150)
 
                 #theres so much which can run 60 times a second and so much which needs guards on it in order to run potentially only once per second
 
-#test code. delete this later
-                current_key_pressed = pygame.key.get_pressed()
-                if current_key_pressed[pygame.K_1]:
-                    self.current_screen = "win"
-                    game_time = self.timer_time = pygame.time.get_ticks() - self.time_since_start_ticks
-                    with open("scores.txt", "at") as file:
-                        file.write(self.player_name + "+" + str(game_time//1000) + "\n")
-
-#end of debug code
-
             if self.current_screen == "win":
                 self.__game_window.fill((100,100,100))
-                self.draw_text(500, 50, "test win screen", (255,250,250), self.font_default)
-                self.draw_text(600,30,"you should see your name and score in scores,txt", (255,200,200), self.font_default)
+                self.draw_text(200, 100, "You Won!", (255,250,250), self.font_default)
+                self.draw_text(600,30,"You should see your name and score in scores,txt", (255,200,200), self.font_default)
 
             if self.current_screen == "loss":
                 self.__game_window.fill((0,0,0))

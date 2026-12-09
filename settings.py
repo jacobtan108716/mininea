@@ -68,7 +68,7 @@ maze_out_of_bounds_zone_colour = (0,0,0)
 #player
 player_colour = (0,0,255) #player is completely blue (for now)
 player_side_size = 20
-player_speed = 4
+player_speed = 3
 
 player_start_pos_x = 320
 player_start_pos_y = 70
@@ -93,3 +93,8 @@ eye_side_size = 4
 
 enemy_start_pos_x = 860 #board left edge + 9 columns + half of the 10th - half of the enemy's width
 enemy_start_pos_y = 610 #board top edge + 9 columns down + half the 10th - half of the enemy's width
+
+#coins
+coin_side_size = 5
+coin_colour = (255,255,0)
+coin_num_of_coins_to_win = 3
