@@ -39,10 +39,12 @@ class Game:
         self.time_since_start_ticks = 0
         self.font_default = pygame.font.SysFont(None, 96) #this size is not permanent. it is just a starting value. draw_text sets the size to whatever it is called with
 
-
-        with open("scores.txt", "rt") as filehandletest:
-            self.scoretxt_contents = filehandletest.read().strip()
-            self.scoretxt_contents = self.scoretxt_contents.split("\n")
+        try:    
+            with open("scores.txt", "rt") as filehandletest:
+                self.scoretxt_contents = filehandletest.read().strip()
+                self.scoretxt_contents = self.scoretxt_contents.split("\n")
+        except:
+            self.scoretxt_contents  = [""]
 
         self.high_score_text = self.find_display_score()
 
