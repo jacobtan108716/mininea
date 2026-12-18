@@ -29,12 +29,13 @@ class Game:
         self.scoretxt_contents = None
 
         self.darkness_on_or_off = True
-        self.darkness_text = None
+        self.darkness_text = "Darkness Enabled"
 
         self.title_text = "Mazecrawler"
         self.name_prompt_text = "press ENTER to start"
 
         self.coins_picked = 0
+        self.comma_count = 0
 
         self.time_since_start_ticks = 0
         self.font_default = pygame.font.SysFont(None, 96) #this size is not permanent. it is just a starting value. draw_text sets the size to whatever it is called with
@@ -175,8 +176,13 @@ class Game:
                                     self.new_game() #only called once when a new game is created.
 
                             elif event.key == pygame.K_COMMA:
-                                self.darkness_on_or_off = False
-                                self.darkness_text = "Darkness Disabled."
+                                self.comma_count += 1
+                                if self.comma_count % 2 == 0:
+                                    self.darkness_on_or_off = False
+                                    self.darkness_text = "Darkness Disabled."
+                                elif self.comma_count % 2 == 1:
+                                    self.darkness_on_or_off = True
+                                    self.darkness_text = "Darkness Enabled"
 
                             elif event.key == pygame.K_SEMICOLON:
                                 self.title_text = "EASTER EGG"
